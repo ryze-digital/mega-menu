@@ -1,5 +1,6 @@
 # RYZE Digital Mega Menu
 
+![Run tests workflow status](https://github.com/ryze-digital/mega-menu/actions/workflows/run-tests.yml/badge.svg)
 ![Run linter(s) workflow status](https://github.com/ryze-digital/mega-menu/actions/workflows/run-lint.yml/badge.svg)
 
 ## Install
