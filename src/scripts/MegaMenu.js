@@ -110,6 +110,10 @@ export class MegaMenu extends utils.Base {
         }
 
         this.on(document, "keydown", (event) => {
+            if (event.key === "Tab" && !this.#breakpoint.matches) {
+                this.#handleMobileTab(event);
+            }
+
             if (event.key === "Escape") {
                 const openSubLevel = this.options.el.querySelector(`.${this.options.classes.subLevelOpen}`);
 
@@ -120,6 +124,41 @@ export class MegaMenu extends utils.Base {
                 this.#closeSubLevel(openSubLevel);
             }
         });
+    }
+
+    /**
+     * @param {KeyboardEvent} event
+     */
+    #handleMobileTab(event) {
+        const { classes, menuToggle } = this.options;
+
+        if (!this.#topLevelWrapper.classList.contains(classes.subLevelOpen)) {
+            return;
+        }
+
+        const wrapper = `.${classes.levelWrapper}`;
+        const level = Array.from(this.options.el.querySelectorAll(`${wrapper}.${classes.subLevelOpen}`)).at(-1);
+        const items = Array.from(level.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")).filter(
+            (item) => {
+                return (
+                    item.closest(wrapper) === level &&
+                    item.tabIndex >= 0 &&
+                    !item.matches(":disabled") &&
+                    !item.closest("[inert]") &&
+                    item.getClientRects().length > 0 &&
+                    getComputedStyle(item).visibility === "visible"
+                );
+            },
+        );
+        const index = items.indexOf(document.activeElement);
+
+        if (index === -1) {
+            event.preventDefault();
+            (items.at(event.shiftKey ? -1 : 0) ?? menuToggle).focus();
+        } else if (index === (event.shiftKey ? 0 : items.length - 1)) {
+            event.preventDefault();
+            menuToggle.focus();
+        }
     }
 
     /**
@@ -272,6 +311,10 @@ export class MegaMenu extends utils.Base {
 
         if (parentLevels === 0) {
             this.options.menuToggle.ariaExpanded = "false";
+        }
+
+        if (!this.#breakpoint.matches && !onViewSizeChange && !subLevel.parentElement.closest("[inert]")) {
+            (parentLevels === 0 ? this.options.menuToggle : subLevelTrigger)?.focus();
         }
 
         if (parentLevels === 1) {
